@@ -1,0 +1,8 @@
+click==8.1.7
+rich==13.5.2
+fastapi==0.100.1
+uvicorn==0.22.0
+httpx==0.25.0
+
+# dev/test
+pytest==7.4.0

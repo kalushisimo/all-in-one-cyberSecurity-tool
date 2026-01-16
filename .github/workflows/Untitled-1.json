@@ -1,0 +1,7 @@
+{
+  "retries": 2,
+  "backoff": 0.5,
+  "backoff_jitter": 0.2,
+  "retryable_errors": ["transient"],
+  "retryable_exceptions": ["TimeoutError"]
+}

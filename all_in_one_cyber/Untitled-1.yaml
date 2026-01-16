@@ -1,0 +1,48 @@
+name: scheduled-scan
+
+on:
+  schedule:
+    - cron: '0 2 * * *'   # daily at 02:00 UTC
+  workflow_dispatch:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.12'
+
+      - name: Create venv & install deps
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Run scan (JSON)
+        env:
+          ALLINONE_CONFIG: ./all_in_one_cyber_config.json
+        run: |
+          . .venv/bin/activate
+          python -m all_in_one_cyber scan example.com example.org \
+            --workers 4 --timeout 10 --output json --json-file results.json
+
+      - name: Upload results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: scan-results
+          path: results.json
+
+      - name: Post to SOAR (optional)
+        if: secrets.SOAR_URL && secrets.SOAR_TOKEN
+        run: |
+          . .venv/bin/activate
+          curl -sS -X POST "${{ secrets.SOAR_URL }}" \
+            -H "Authorization: Bearer ${{ secrets.SOAR_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            --data-binary @results.json
